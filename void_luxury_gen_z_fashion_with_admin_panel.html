@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOID — Luxury Gen Z Fashion & Admin Terminal</title>
+    
+    <!-- Google Fonts: Space Grotesk, Syne for modern styling, Cormorant Garamond for editorial classic luxury -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS Engine -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        void: {
+                            black: '#030303',
+                            dark: '#0C0C0E',
+                            gray: '#17171A',
+                            lightGray: '#2C2C30',
+                            silver: '#E5E5E5',
+                            neonLime: '#DFFF1A',
+                            accentPink: '#FF0055',
+                            chrome: '#8E9AAF'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        display: ['Syne', 'sans-serif'],
+                        serif: ['Cormorant Garamond', 'serif']
+                    },
+                    animation: {
+                        'spin-slow': 'spin 20s linear infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- React and Babel CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Custom Premium Scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030303;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2C2C30;
+            border-radius: 2px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #DFFF1A;
+        }
+
+        /* Custom selection styling */
+        ::selection {
+            background-color: #DFFF1A;
+            color: #030303;
+        }
+
+        /* Scanline Overlay Effect for Cyber Aesthetic */
+        .scanlines {
+            position: relative;
+            overflow: hidden;
+        }
+        .scanlines::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            z-index: 10;
+            pointer-events: none;
+            opacity: 0.15;
+        }
+
+        /* Noise visual element */
+        .bg-noise {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.04;
+        }
+
+        /* Custom spring cursor dynamics */
+        .custom-cursor {
+            transition: transform 0.1s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease;
+            mix-blend-mode: difference;
+        }
+
+        /* Font-smoothing styling */
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: #030303;
+        }
+
+        /* Text outline effect for monumental brutalist styling */
+        .text-outline {
+            -webkit-text-stroke: 1px rgba(229, 229, 229, 0.3);
+            color: transparent;
+        }
+        .text-outline:hover {
+            -webkit-text-stroke: 1px #DFFF1A;
+        }
+    </style>
+</head>
+<body class="text-silver overflow-x-hidden font-sans">
+
+    <div id="void-app"></div>
+
+    <!-- Main Application Code containing Luxury interactive layers and Admin Controls -->
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Custom Sound System using Web Audio API to deliver luxury brand micro-interactions
+        class AudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+            playBeep(freq = 400, type = 'sine', duration = 0.08, volume = 0.05) {
+                if (this.muted) return;
+                this.init();
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    
+                    gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+                    
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) {
+                    console.warn("Audio Context blocked or uninitialized", e);
+                }
+            }
+            playSwoosh() {
+                if (this.muted) return;
+                this.init();
+                try {
+                    const bufferSize = this.ctx.sampleRate * 0.15;
+                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = Math.random() * 2 - 1;
+                    }
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = buffer;
+
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(1200, this.ctx.currentTime);
+                    filter.frequency.exponentialRampToValueAtTime(300, this.ctx.currentTime + 0.15);
+
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.15);
+
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    noise.start();
+                } catch(e) {}
+            }
+        }
+
+        const audio = new AudioEngine();
+
+        // Shuruati Products Data (Static Backup)
+        const INITIAL_PRODUCTS = [
+            {
+                id: 'p1',
+                name: 'VOID CYBER-ZIP BOOTS',
+                tagline: 'Liquid chrome profile',
+                category: 'footwear',
+                price: 540,
+                rating: 4.9,
+                badge: 'EXTREMELY LIMITED',
+                images: [
+                    'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&q=80&w=600',
+                    'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&q=80&w=600'
+                ],
+                details: 'Constructed from a self-healing memory polymer frame, integrated with oxidized steel hardware and custom-molded traction soles.',
+                sizes: ['IT 39', 'IT 41', 'IT 42', 'IT 43', 'IT 45']
+            },
+            {
+                id: 'p2',
+                name: 'MESH KNIT HARNESS PARKA',
+                tagline: 'Technical dynamic structural weave',
+                category: 'outerwear',
+                price: 890,
+                rating: 5.0,
+                badge: 'MANIFESTO DROP',
+                images: [
+                    'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=600',
+                    'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=600'
+                ],
+                details: 'Double-ply industrial mesh with load-bearing metallic chest strapping and fully adjustable structural steel clasps.',
+                sizes: ['XS', 'S', 'M', 'L', 'XL']
+            },
+            {
+                id: 'p3',
+                name: 'ACID-SHRED CHROME JEANS',
+                tagline: 'Deconstructed modern silhouette',
+                category: 'pants',
+                price: 420,
+                rating: 4.8,
+                badge: 'NEW COUTURE',
+                images: [
+                    'https://images.unsplash.com/photo-1554412933-514a83d2f3c8?auto=format&fit=crop&q=80&w=600',
+                    'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=600'
+                ],
+                details: '14oz Japanese raw denim distressed using ultra-precision hand techniques and reinforced with metallic liquid silver leaf elements.',
+                sizes: ['28', '30', '32', '34', '36']
+            },
+            {
+                id: 'p4',
+                name: 'THERMAL SHIELD BALACLAVA',
+                tagline: 'Anatomical knitted hardware',
+                category: 'accessories',
+                price: 180,
+                rating: 4.9,
+                badge: 'ACCELERATOR SERIES',
+                images: [
+                    'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&q=80&w=600',
+                    'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&q=80&w=600'
+                ],
+                details: 'Constructed from anti-bacterial thermal copper-woven fiber. Highly breathable ventilation mesh with laser-etched metal branding plate.',
+                sizes: ['O/S']
+            },
+            {
+                id: 'p5',
+                name: 'LIQUID SILVER SCULPTED CORSET',
+                tagline: 'Ergonomic avant-garde wear',
+                category: 'outerwear',
+                price: 720,
+                rating: 5.0,
+                badge: 'COLLECTORS ONLY',
+                images: [
+                    'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=600',
+                    'https://images.unsplash.com/photo-1554412933-514a83d2f3c8?auto=format&fit=crop&q=80&w=600'
+                ],
+                details: 'Anatomically molded polyurethane shell coated in metallic hyper-reflective silver with flexible adjustable rear industrial lace system.',
+                sizes: ['S', 'M', 'L']
+            }
+        ];
+
+        // Customizer elements
+        const CUSTOMIZER_OPTIONS = {
+            head: [
+                { id: 'h1', name: 'Cyber Titanium Monocle', price: 160, svgColor: '#DFFF1A' },
+                { id: 'h2', name: 'Deconstructed Ribbed Beanie', price: 95, svgColor: '#A1A1AA' },
+                { id: 'h3', name: 'Thermal Metal Goggles', price: 210, svgColor: '#FF0055' }
+            ],
+            top: [
+                { id: 't1', name: 'Raw Edge Slit Mesh-Knit', price: 340, svgColor: '#3F3F46' },
+                { id: 't2', name: 'Cropped Chrome Armor Plate', price: 580, svgColor: '#E4E4E7' },
+                { id: 't3', name: 'VOID Distressed Oversized Hoodie', price: 290, svgColor: '#18181B' }
+            ],
+            bottom: [
+                { id: 'b1', name: 'Sling Utility Modular Cargo', price: 440, svgColor: '#27272A' },
+                { id: 'b2', name: 'Shredded Denim Metal Leaf Skirt', price: 390, svgColor: '#52525B' },
+                { id: 'b3', name: 'Fluid High-Gloss Vinyl Pants', price: 480, svgColor: '#09090B' }
+            ],
+            acc: [
+                { id: 'a1', name: 'Chunky Industrial Safety Pin Chain', price: 150, svgColor: '#F4F4F5' },
+                { id: 'a2', name: 'Magnetic Holster Utility Chest Rig', price: 240, svgColor: '#DFFF1A' },
+                { id: 'a3', name: 'Liquid Silver Buckle Boots', price: 590, svgColor: '#FFFFFF' }
+            ]
+        };
+
+        // Shuruati Dummy Orders Data (Dashboard me dikhane ke liye)
+        const INITIAL_ORDERS = [
+            {
+                orderId: 'ORD-9841',
+                customer: 'kunal_sharma_99@void.co',
+                items: 'MESH KNIT HARNESS PARKA (M) x1',
+                total: 890,
+                status: 'Fabricating',
+                date: '2026-06-13'
+            },
+            {
+                orderId: 'ORD-4122',
+                customer: 'sneha.cyber@system.io',
+                items: 'VOID CYBER-ZIP BOOTS (IT 42) x1, THERMAL SHIELD BALACLAVA (O/S) x1',
+                total: 720,
+                status: 'Dispatched',
+                date: '2026-06-12'
+            }
+        ];
+
+        function App() {
+            // Screen Navigation State ('store' | 'admin-login' | 'admin-dashboard')
+            const [currentView, setCurrentView] = useState('store');
+            
+            // Core States (In-Memory database representation)
+            const [productsList, setProductsList] = useState(INITIAL_PRODUCTS);
+            const [ordersList, setOrdersList] = useState(INITIAL_ORDERS);
+            const [vipEmails, setVipEmails] = useState(['genz_pioneer@void.co', 'hyper_beast_69@neon.io']);
+
+            // UI Interaction States
+            const [cursorPos, setCursorPos] = useState({ x: -100, y: -100 });
+            const [cursorHovering, setCursorHovering] = useState(false);
+            const [isScrolled, setIsScrolled] = useState(false);
+            const [activeCategory, setActiveCategory] = useState('all');
+            const [selectedProduct, setSelectedProduct] = useState(null);
+            
+            // Interactive UI Sound State
+            const [muted, setMuted] = useState(false);
+
+            // Shopping Cart State
+            const [cart, setCart] = useState([]);
+            const [isCartOpen, setIsCartOpen] = useState(false);
+            
+            // Dynamic Interactive Fit Customizer State
+            const [customFit, setCustomFit] = useState({
+                head: CUSTOMIZER_OPTIONS.head[0],
+                top: CUSTOMIZER_OPTIONS.top[0],
+                bottom: CUSTOMIZER_OPTIONS.bottom[0],
+                acc: CUSTOMIZER_OPTIONS.acc[0]
+            });
+
+            // Virtual Runway Current Slide Index
+            const [runwayIndex, setRunwayIndex] = useState(0);
+
+            // Modern Newsletter Subscription Form State
+            const [email, setEmail] = useState('');
+            const [isSubscribed, setIsSubscribed] = useState(false);
+
+            // Toast state for premium notifications
+            const [toast, setToast] = useState({ visible: false, message: '' });
+
+            // Admin Authentication State
+            const [adminUsername, setAdminUsername] = useState('');
+            const [adminPassword, setAdminPassword] = useState('');
+            const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
+            const [authError, setAuthError] = useState('');
+
+            // Admin Control form states (Naya product add/edit karne ke liye)
+            const [editingProduct, setEditingProduct] = useState(null);
+            const [productForm, setProductForm] = useState({
+                name: '', tagline: '', category: 'outerwear', price: '', 
+                badge: 'NEW ARRIVAL', image1: '', image2: '', details: '', sizes: 'S, M, L'
+            });
+
+            // Tracking mouse events & scroll dynamics
+            useEffect(() => {
+                const handleMouseMove = (e) => {
+                    setCursorPos({ x: e.clientX, y: e.clientY });
+                };
+                
+                const handleScroll = () => {
+                    setIsScrolled(window.scrollY > 40);
+                };
+
+                window.addEventListener('mousemove', handleMouseMove);
+                window.addEventListener('scroll', handleScroll);
+
+                return () => {
+                    window.removeEventListener('mousemove', handleMouseMove);
+                    window.removeEventListener('scroll', handleScroll);
+                };
+            }, []);
+
+            // Toast system representation
+            const showToast = (message) => {
+                setToast({ visible: true, message });
+                audio.playBeep(600, 'sine', 0.1, 0.07);
+                setTimeout(() => {
+                    setToast({ visible: false, message: '' });
+                }, 3500);
+            };
+
+            // Audio mute triggers
+            const toggleAudio = () => {
+                audio.muted = !audio.muted;
+                setMuted(audio.muted);
+                showToast(audio.muted ? "Awaaz band ho gayi hai" : "Micro-interaction sound chalu hai");
+            };
+
+            // Interactive sound trigger
+            const handleInteract = (freq = 440) => {
+                audio.playBeep(freq, 'sine', 0.08, 0.04);
+            };
+
+            // Add product logic
+            const addToCart = (product, selectedSize) => {
+                if (!selectedSize) {
+                    showToast("Kripya ek size chunein!");
+                    return;
+                }
+                const cartItem = {
+                    ...product,
+                    selectedSize,
+                    cartId: `${product.id}-${selectedSize}`
+                };
+                setCart(prev => {
+                    const existing = prev.find(item => item.cartId === cartItem.cartId);
+                    if (existing) {
+                        return prev.map(item => item.cartId === cartItem.cartId ? {...item, quantity: item.quantity + 1} : item);
+                    }
+                    return [...prev, {...cartItem, quantity: 1}];
+                });
+                audio.playSwoosh();
+                showToast(`${product.name} (${selectedSize}) bag me joda gaya.`);
+            };
+
+            // Remove product from cart
+            const removeFromCart = (cartId) => {
+                setCart(prev => prev.filter(item => item.cartId !== cartId));
+                audio.playBeep(280, 'triangle', 0.1, 0.06);
+            };
+
+            // Fit Customizer Addition
+            const addCustomFitToCart = () => {
+                const fitId = `FIT-${Date.now()}`;
+                const priceCalculated = customFit.head.price + customFit.top.price + customFit.bottom.price + customFit.acc.price;
+                const combinedProduct = {
+                    id: fitId,
+                    name: 'VOID BESPOKE CUSTOM COMPOSITION',
+                    price: priceCalculated,
+                    details: `Bespoke assembly: ${customFit.head.name}, ${customFit.top.name}, ${customFit.bottom.name}, ${customFit.acc.name}.`,
+                    badge: 'FIT-LAB TAILORED',
+                    selectedSize: 'One Size (Tailored)',
+                    images: ['https://images.unsplash.com/photo-1554412933-514a83d2f3c8?auto=format&fit=crop&q=80&w=600'],
+                    quantity: 1,
+                    cartId: fitId
+                };
+                setCart(prev => [...prev, combinedProduct]);
+                audio.playSwoosh();
+                showToast("Bespoke customized fit bag me save kiya gaya.");
+            };
+
+            const cartTotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+
+            // Checkout Pipeline (Converts Cart into real order for Admin panel)
+            const handleSecureCheckout = () => {
+                if (cart.length === 0) return;
+                
+                const newOrder = {
+                    orderId: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
+                    customer: `guest_${Math.floor(100 + Math.random() * 900)}@void.co`,
+                    items: cart.map(i => `${i.name} (${i.selectedSize}) x${i.quantity}`).join(', '),
+                    total: cartTotal,
+                    status: 'Pending',
+                    date: new Date().toISOString().split('T')[0]
+                };
+
+                setOrdersList(prev => [newOrder, ...prev]);
+                setCart([]);
+                setIsCartOpen(false);
+                audio.playBeep(880, 'sine', 0.4, 0.1);
+                showToast("SUCCESS! Order received and synced in Admin terminal.");
+            };
+
+            // Filtering products
+            const filteredProducts = activeCategory === 'all' 
+                ? productsList 
+                : productsList.filter(p => p.category === activeCategory);
+
+            // VIP signup integration
+            const handleVipSubmit = (e) => {
+                e.preventDefault();
+                if (email) {
+                    setVipEmails(prev => [email, ...prev]);
+                    setIsSubscribed(true);
+                    handleInteract(600);
+                    showToast("VIP Archive saved inside terminal.");
+                }
+            };
+
+            // Admin Authentication Handler
+            const handleAdminLoginSubmit = (e) => {
+                e.preventDefault();
+                // Default Secure credentials: admin / VOID2026
+                if (adminUsername.toLowerCase() === 'admin' && adminPassword === 'VOID2026') {
+                    setIsAdminLoggedIn(true);
+                    setAuthError('');
+                    setCurrentView('admin-dashboard');
+                    showToast("ACCESS GRANTED: Admin Terminal Online");
+                    handleInteract(880);
+                } else {
+                    setAuthError('INVALID ENCRYPTION KEYS OR PASSCODE.');
+                    audio.playBeep(180, 'square', 0.3, 0.1);
+                }
+            };
+
+            // Products Management logic (Create / Update / Delete)
+            const handleSaveProduct = (e) => {
+                e.preventDefault();
+                if (!productForm.name || !productForm.price) {
+                    showToast("Kripya Naam aur Price bharein");
+                    return;
+                }
+
+                const sizesArr = productForm.sizes.split(',').map(s => s.trim());
+                const img1 = productForm.image1 || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=600';
+                const img2 = productForm.image2 || 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=600';
+
+                if (editingProduct) {
+                    // Update existing
+                    setProductsList(prev => prev.map(p => p.id === editingProduct.id ? {
+                        ...p,
+                        name: productForm.name.toUpperCase(),
+                        tagline: productForm.tagline,
+                        category: productForm.category,
+                        price: Number(productForm.price),
+                        badge: productForm.badge,
+                        images: [img1, img2],
+                        details: productForm.details,
+                        sizes: sizesArr
+                    } : p));
+                    showToast("Product successfully modified.");
+                } else {
+                    // Create new
+                    const newProd = {
+                        id: `p-${Date.now()}`,
+                        name: productForm.name.toUpperCase(),
+                        tagline: productForm.tagline,
+                        category: productForm.category,
+                        price: Number(productForm.price),
+                        rating: 5.0,
+                        badge: productForm.badge,
+                        images: [img1, img2],
+                        details: productForm.details,
+                        sizes: sizesArr
+                    };
+                    setProductsList(prev => [newProd, ...prev]);
+                    showToast("Naya premium product catalog me joda gaya.");
+                }
+
+                // Reset states
+                setEditingProduct(null);
+                setProductForm({
+                    name: '', tagline: '', category: 'outerwear', price: '', 
+                    badge: 'NEW ARRIVAL', image1: '', image2: '', details: '', sizes: 'S, M, L'
+                });
+            };
+
+            const triggerEditProduct = (prod) => {
+                setEditingProduct(prod);
+                setProductForm({
+                    name: prod.name,
+                    tagline: prod.tagline,
+                    category: prod.category,
+                    price: prod.price,
+                    badge: prod.badge,
+                    image1: prod.images[0],
+                    image2: prod.images[1] || '',
+                    details: prod.details,
+                    sizes: prod.sizes.join(', ')
+                });
+                handleInteract(500);
+            };
+
+            const handleDeleteProduct = (prodId) => {
+                setProductsList(prev => prev.filter(p => p.id !== prodId));
+                showToast("Product catalog se delete kiya gaya.");
+                audio.playBeep(300, 'sawtooth', 0.15, 0.05);
+            };
+
+            // Order Status modification helper
+            const updateOrderStatus = (orderId, newStatus) => {
+                setOrdersList(prev => prev.map(o => o.orderId === orderId ? {...o, status: newStatus} : o));
+                showToast(`Order status updated to: ${newStatus}`);
+                handleInteract(550);
+            };
+
+            return (
+                <div className="relative min-h-screen bg-void-black text-silver overflow-x-hidden selection:bg-void-neonLime selection:text-void-black">
+                    
+                    {/* Visual noise particles overlay */}
+                    <div className="fixed inset-0 pointer-events-none bg-noise z-30"></div>
+                    
+                    {/* Visual glowing cyber background orbs */}
+                    <div className="fixed -top-40 -left-40 w-96 h-96 bg-purple-900/10 rounded-full blur-[160px] pointer-events-none z-0"></div>
+                    <div className="fixed bottom-10 right-10 w-[500px] h-[500px] bg-void-neonLime/5 rounded-full blur-[220px] pointer-events-none z-0"></div>
+
+                    {/* Premium Spring Cursor for Desktop */}
+                    <div 
+                        className={`hidden md:block fixed pointer-events-none z-50 rounded-full border border-void-neonLime mix-blend-difference custom-cursor -translate-x-1/2 -translate-y-1/2 ${
+                            cursorHovering ? 'w-14 h-14 bg-void-neonLime/10 scale-110' : 'w-6 h-6 bg-transparent'
+                        }`}
+                        style={{ left: `${cursorPos.x}px`, top: `${cursorPos.y}px` }}
+                    >
+                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-void-neonLime rounded-full"></div>
+                    </div>
+
+                    {/* Dynamic Toast Alert Layer */}
+                    <div className={`fixed bottom-8 right-8 z-50 flex items-center bg-void-dark border border-void-neonLime/40 px-6 py-4 rounded shadow-2xl transition-all duration-300 transform ${
+                        toast.visible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0 pointer-events-none'
+                    }`}>
+                        <div className="w-2 h-2 rounded-full bg-void-neonLime mr-3 animate-ping"></div>
+                        <span className="font-sans text-xs uppercase tracking-widest text-white">{toast.message}</span>
+                    </div>
+
+                    {/* MAIN STYLIZED HEADER */}
+                    <header className={`fixed top-0 left-0 w-full z-40 transition-all duration-500 border-b ${
+                        isScrolled || currentView !== 'store'
+                            ? 'bg-void-black/85 backdrop-blur-md py-4 border-void-lightGray' 
+                            : 'bg-transparent py-7 border-transparent'
+                    }`}>
+                        <div className="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between">
+                            
+                            {/* Brand Editorial Logo */}
+                            <a 
+                                href="#" 
+                                onClick={(e) => { e.preventDefault(); setCurrentView('store'); handleInteract(300); }}
+                                className="group relative flex items-center gap-1.5"
+                                onMouseEnter={() => setCursorHovering(true)}
+                                onMouseLeave={() => setCursorHovering(false)}
+                            >
+                                <span className="font-display font-black text-2xl md:text-3xl tracking-tighter text-white transition-all duration-300 group-hover:tracking-widest">
+                                    V O I D
+                                </span>
+                                <span className="absolute -bottom-1 left-0 w-0 h-[2px] bg-void-neonLime transition-all duration-300 group-hover:w-full"></span>
+                                <span className="text-[10px] font-sans text-void-neonLime px-1.5 border border-void-neonLime/40 rounded leading-none">TERMINAL</span>
+                            </a>
+
+                            {/* Navigation options for Client Store or Admin Panel */}
+                            <nav className="hidden md:flex items-center space-x-10 text-xs tracking-widest font-medium text-zinc-400">
+                                {currentView === 'store' ? (
+                                    <>
+                                        {['COLLECTION', 'MANIFESTO', 'FIT LAB', 'RUNWAY'].map((item) => (
+                                            <a 
+                                                key={item}
+                                                href={`#${item.toLowerCase().replace(' ', '-')}`} 
+                                                onClick={() => handleInteract(350)}
+                                                className="hover:text-white hover:underline underline-offset-8 transition-all duration-200 uppercase"
+                                                onMouseEnter={() => setCursorHovering(true)}
+                                                onMouseLeave={() => setCursorHovering(false)}
+                                            >
+                                                {item}
+                                            </a>
+                                        ))}
+                                    </>
+                                ) : (
+                                    <button 
+                                        onClick={() => { setCurrentView('store'); handleInteract(350); }}
+                                        className="text-void-neonLime uppercase hover:underline"
+                                    >
+                                        &larr; BACK TO BRAND STOREFRONT
+                                    </button>
+                                )}
+                            </nav>
+
+                            {/* Utility Panel */}
+                            <div className="flex items-center space-x-6">
+                                
+                                {currentView === 'store' && (
+                                    <button 
+                                        onClick={() => {
+                                            if (isAdminLoggedIn) {
+                                                setCurrentView('admin-dashboard');
+                                            } else {
+                                                setCurrentView('admin-login');
+                                            }
+                                            handleInteract(400);
+                                        }}
+                                        className="text-[10px] font-mono tracking-widest px-3 py-1.5 rounded bg-void-neonLime/10 text-void-neonLime border border-void-neonLime/30 hover:bg-void-neonLime hover:text-void-black transition-all"
+                                    >
+                                        {isAdminLoggedIn ? "ADMIN TERM" : "ADMIN LOGIN"}
+                                    </button>
+                                )}
+
+                                {/* Interactive Sound Synthesizer Controller */}
+                                <button 
+                                    onClick={toggleAudio}
+                                    onMouseEnter={() => setCursorHovering(true)}
+                                    onMouseLeave={() => setCursorHovering(false)}
+                                    className="text-[10px] font-mono tracking-widest px-3 py-1.5 rounded bg-void-lightGray/40 hover:bg-void-lightGray border border-zinc-800 transition-colors uppercase flex items-center gap-2"
+                                >
+                                    <span className={`w-1.5 h-1.5 rounded-full ${muted ? 'bg-red-500' : 'bg-void-neonLime animate-pulse'}`}></span>
+                                    {muted ? 'MUTED' : 'LIVE SOUND'}
+                                </button>
+
+                                {/* Interactive Cart Drawer Activator */}
+                                {currentView === 'store' && (
+                                    <button 
+                                        onClick={() => { setIsCartOpen(true); handleInteract(500); }}
+                                        onMouseEnter={() => setCursorHovering(true)}
+                                        onMouseLeave={() => setCursorHovering(false)}
+                                        className="relative p-2 text-white hover:text-void-neonLime transition-colors duration-200"
+                                    >
+                                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                                        </svg>
+                                        {cart.length > 0 && (
+                                            <span className="absolute top-0 right-0 bg-void-neonLime text-void-black font-sans text-[9px] font-black w-4.5 h-4.5 rounded-full flex items-center justify-center animate-bounce">
+                                                {cart.reduce((sum, item) => sum + item.quantity, 0)}
+                                            </span>
+                                        )}
+                                    </button>
+                                )}
+                            </div>
+
+                        </div>
+                    </header>
+
+                    {/* VIEW SWITCHER LOGIC */}
+                    
+                    {currentView === 'store' && (
+                        <div>
+                            {/* --- CLIENT FRONTEND SECTION --- */}
+                            
+                            {/* HERO PROLOGUE */}
+                            <section className="relative min-h-screen flex items-center justify-center pt-28 pb-12 overflow-hidden bg-void-black px-6">
+                                
+                                {/* Huge outline background text for editorial magazine aesthetics */}
+                                <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none pointer-events-none w-full text-center z-0 opacity-15">
+                                    <h1 className="font-display font-black text-[12vw] leading-none text-outline uppercase tracking-wider">
+                                        UNLEASH NOTHING
+                                    </h1>
+                                </div>
+
+                                <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center w-full z-10">
+                                    
+                                    {/* Text content column */}
+                                    <div className="lg:col-span-5 flex flex-col justify-center space-y-8 z-10 text-left">
+                                        <div className="space-y-4">
+                                            <div className="inline-flex items-center gap-2 border border-void-neonLime/30 px-3 py-1 rounded bg-void-neonLime/5">
+                                                <span className="w-2 h-2 rounded-full bg-void-neonLime animate-ping"></span>
+                                                <span className="font-mono text-[10px] uppercase tracking-widest text-void-neonLime">COLLECTION DROP // SYSTEM_01</span>
+                                            </div>
+                                            <h2 className="font-display text-5xl md:text-7xl lg:text-8xl font-black text-white leading-none uppercase tracking-tighter">
+                                                BEYOND <br />
+                                                <span className="text-void-neonLime font-serif italic font-normal tracking-wide lowercase">the</span> <br />
+                                                VOID.
+                                            </h2>
+                                        </div>
+
+                                        <p className="font-serif text-lg md:text-xl text-zinc-400 leading-relaxed max-w-md">
+                                            Brutalist hyper-luxury structural garment assembly for the digital native generation. Fully sustainable raw fabrication sourced globally.
+                                        </p>
+
+                                        <div className="flex flex-col sm:flex-row gap-4 pt-4">
+                                            <a 
+                                                href="#collection"
+                                                onClick={() => handleInteract(400)}
+                                                onMouseEnter={() => setCursorHovering(true)}
+                                                onMouseLeave={() => setCursorHovering(false)}
+                                                className="px-8 py-4 bg-white text-void-black text-xs font-semibold tracking-widest uppercase hover:bg-void-neonLime hover:text-void-black transition-all duration-300 text-center rounded relative overflow-hidden group shadow-lg"
+                                            >
+                                                EXPLORE CURATED ARCHIVE
+                                            </a>
+                                            <a 
+                                                href="#fit-lab"
+                                                onClick={() => handleInteract(450)}
+                                                onMouseEnter={() => setCursorHovering(true)}
+                                                onMouseLeave={() => setCursorHovering(false)}
+                                                className="px-8 py-4 bg-transparent text-white border border-zinc-700 text-xs font-semibold tracking-widest uppercase hover:border-void-neonLime hover:bg-void-neonLime/5 transition-all duration-300 text-center rounded"
+                                            >
+                                                TRY ON IN FIT LAB
+                                            </a>
+                                        </div>
+
+                                        {/* Drop statistics metrics */}
+                                        <div className="grid grid-cols-3 gap-6 pt-6 border-t border-zinc-900 font-mono text-left">
+                                            <div>
+                                                <span className="block text-xl font-bold text-white">01 / 20</span>
+                                                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">EXCLUSIVE EDITIONS</span>
+                                            </div>
+                                            <div>
+                                                <span className="block text-xl font-bold text-white">100%</span>
+                                                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">CIRCULAR RECLAIMED</span>
+                                            </div>
+                                            <div>
+                                                <span className="block text-xl font-bold text-white">SHIPS</span>
+                                                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">GLOBALLY SECURED</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Media visual column */}
+                                    <div className="lg:col-span-7 relative flex justify-center items-center">
+                                        <div className="relative w-full max-w-lg aspect-[4/5] overflow-hidden group rounded-lg border border-zinc-800">
+                                            {/* Alignment frames */}
+                                            <div className="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-void-neonLime z-20 pointer-events-none"></div>
+                                            <div className="absolute top-4 right-4 w-6 h-6 border-t-2 border-r-2 border-void-neonLime z-20 pointer-events-none"></div>
+                                            <div className="absolute bottom-4 left-4 w-6 h-6 border-b-2 border-l-2 border-void-neonLime z-20 pointer-events-none"></div>
+                                            <div className="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-void-neonLime z-20 pointer-events-none"></div>
+
+                                            {/* Live telemetry code overlay */}
+                                            <div className="absolute bottom-6 left-6 z-20 font-mono text-[9px] tracking-widest text-white/80 bg-void-black/70 px-3 py-1.5 rounded-sm backdrop-blur-md border border-white/10 uppercase">
+                                                LOC: SYSTEM_VOID // IP_ADDR: SEC_0028
+                                            </div>
+
+                                            {/* Primary Fashion Imagery */}
+                                            <img 
+                                                src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&q=80&w=1200" 
+                                                alt="Void Luxury Wear" 
+                                                className="w-full h-full object-cover transition-all duration-1000 transform scale-100 group-hover:scale-110 filter brightness-90 group-hover:brightness-100"
+                                            />
+
+                                            {/* Color grading overlay on hover */}
+                                            <div className="absolute inset-0 bg-void-neonLime/15 opacity-0 group-hover:opacity-100 transition-opacity duration-700 mix-blend-color"></div>
+                                        </div>
+
+                                        {/* Architectural quote box */}
+                                        <div className="absolute -bottom-8 -left-8 bg-void-dark border border-zinc-800 p-5 rounded shadow-2xl max-w-xs hidden sm:block animate-pulse-slow">
+                                            <span className="font-serif italic text-lg text-void-neonLime block mb-1">"Fashion is not an addition; it's a subtraction."</span>
+                                            <span className="font-mono text-[9px] text-zinc-500 tracking-widest uppercase block">VOID SEATTLE HEADQUARTERS // 2026</span>
+                                        </div>
+
+                                        {/* Spinning Circular Badge */}
+                                        <div className="absolute -top-10 -right-10 w-28 h-28 hidden lg:block">
+                                            <div className="relative w-full h-full animate-spin-slow">
+                                                <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100">
+                                                    <defs>
+                                                        <path id="circlePath" d="M 50, 50 m -40, 0 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0" />
+                                                    </defs>
+                                                    <text className="font-mono text-[7px] uppercase tracking-[0.2em]" fill="#FFFFFF">
+                                                        <textPath href="#circlePath">VOID GEN-Z ARCHIVE • SUSTAINABLE COUTURE • </textPath>
+                                                    </text>
+                                                </svg>
+                                            </div>
+                                            <div className="absolute inset-4 bg-void-dark rounded-full flex items-center justify-center border border-zinc-800">
+                                                <span className="font-display font-black text-lg text-void-neonLime">Ø</span>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                {/* Dynamic Horizontal Marquee */}
+                                <div className="absolute bottom-0 left-0 w-full bg-void-dark py-4 border-y border-zinc-900 overflow-hidden select-none pointer-events-none">
+                                    <div className="whitespace-nowrap flex animate-marquee">
+                                        <div className="inline-flex space-x-12 items-center text-[10px] font-mono tracking-[0.3em] text-zinc-500 uppercase">
+                                            {Array(10).fill("").map((_, i) => (
+                                                <React.Fragment key={i}>
+                                                    <span>VOID COUTURE SYSTEM</span>
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-void-neonLime"></span>
+                                                    <span>ZERO_01 DROP MODIFIED VIA ADMIN</span>
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-void-neonLime"></span>
+                                                    <span>CHROME FABRICS READY</span>
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-void-neonLime"></span>
+                                                </React.Fragment>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </section>
+
+                            {/* CORE MANIFESTO */}
+                            <section id="manifesto" className="relative py-32 bg-void-dark border-b border-zinc-900">
+                                <div className="max-w-4xl mx-auto px-6 text-center space-y-12">
+                                    <span className="font-mono text-xs uppercase tracking-[0.4em] text-void-neonLime block">OUR INTEL // BRAND PROTOCOLS</span>
+                                    <h3 className="font-serif text-3xl md:text-5xl lg:text-6xl text-white font-light leading-snug">
+                                        "Digital integration aur human expression ke gaps ko door karne ke liye, VOID ne structural elements aur luxury textiles ko compile kiya hai."
+                                    </h3>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10 text-left font-sans">
+                                        <div className="border border-zinc-800 p-6 rounded hover:border-void-neonLime/40 transition-colors duration-300">
+                                            <div className="text-void-neonLime font-mono text-sm mb-3">01 / DIGITAL PROTOCOL</div>
+                                            <h4 className="text-white text-md font-bold uppercase tracking-wider mb-2">Designed for the Metaverse</h4>
+                                            <p className="text-zinc-500 text-xs leading-relaxed">
+                                                Dual-reality products engineered to excel in physical forms and digital avatar coordinates.
+                                            </p>
+                                        </div>
+                                        <div className="border border-zinc-800 p-6 rounded hover:border-void-neonLime/40 transition-colors duration-300">
+                                            <div className="text-void-neonLime font-mono text-sm mb-3">02 / ZERO COMPROMISE</div>
+                                            <h4 className="text-white text-md font-bold uppercase tracking-wider mb-2">100% Recyclable System</h4>
+                                            <p className="text-zinc-500 text-xs leading-relaxed">
+                                                Engineered with ocean plastic micro-filaments, zero toxic chemical structures.
+                                            </p>
+                                        </div>
+                                        <div className="border border-zinc-800 p-6 rounded hover:border-void-neonLime/40 transition-colors duration-300">
+                                            <div className="text-void-neonLime font-mono text-sm mb-3">03 / MODERN FIT</div>
+                                            <h4 className="text-white text-md font-bold uppercase tracking-wider mb-2">Modular Sizing Mechanics</h4>
+                                            <p className="text-zinc-500 text-xs leading-relaxed">
+                                                Flexible draw-strings, tactical tensioners to support versatile body contours.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            {/* DYNAMIC PRODUCTS ARCHIVE */}
+                            <section id="collection" className="relative py-28 px-6 bg-void-black">
+                                <div className="max-w-7xl mx-auto">
+                                    
+                                    {/* Filters & Title */}
+                                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+                                        <div className="space-y-3">
+                                            <span className="font-mono text-xs uppercase tracking-[0.4em] text-void-neonLime block">LIVE CATALOG COORDINATES</span>
+                                            <h3 className="font-display text-4xl md:text-5xl lg:text-6xl font-black text-white uppercase tracking-tighter">
+                                                CURATED DROP
+                                            </h3>
+                                        </div>
+
+                                        <div className="flex flex-wrap gap-2 font-sans text-xs">
+                                            {['all', 'outerwear', 'pants', 'footwear', 'accessories'].map((cat) => (
+                                                <button
+                                                    key={cat}
+                                                    onClick={() => { setActiveCategory(cat); handleInteract(380); }}
+                                                    onMouseEnter={() => setCursorHovering(true)}
+                                                    onMouseLeave={() => setCursorHovering(false)}
+                                                    className={`px-5 py-2.5 rounded uppercase tracking-widest border transition-all duration-300 ${
+                                                        activeCategory === cat 
+                                                            ? 'bg-void-neonLime text-void-black border-void-neonLime font-bold' 
+                                                            : 'bg-transparent text-zinc-400 border-zinc-800 hover:text-white hover:border-zinc-600'
+                                                    }`}
+                                                >
+                                                    {cat}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* Products Grid */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                        {filteredProducts.map((p) => (
+                                            <div 
+                                                key={p.id} 
+                                                className="group relative bg-void-dark border border-zinc-900 rounded overflow-hidden flex flex-col transition-all duration-500 hover:border-zinc-700 hover:shadow-[0_20px_50px_rgba(0,0,0,0.8)]"
+                                            >
+                                                {/* Badge indicator */}
+                                                <div className="absolute top-4 left-4 z-20">
+                                                    <span className="bg-void-black/80 backdrop-blur-md text-void-neonLime border border-void-neonLime/30 px-3 py-1 rounded text-[9px] font-mono tracking-widest uppercase">
+                                                        {p.badge}
+                                                    </span>
+                                                </div>
+
+                                                {/* Product Imagery Frame */}
+                                                <div className="relative aspect-[3/4] overflow-hidden bg-zinc-950">
+                                                    <img 
+                                                        src={p.images[0]} 
+                                                        alt={p.name} 
+                                                        className="absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-105 filter brightness-90 group-hover:brightness-100"
+                                                    />
+                                                    {p.images[1] && (
+                                                        <img 
+                                                            src={p.images[1]} 
+                                                            alt={`${p.name} alternate`} 
+                                                            className="absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out opacity-0 group-hover:opacity-100"
+                                                        />
+                                                    )}
+                                                    <div className="absolute inset-0 bg-gradient-to-t from-void-black via-transparent to-transparent opacity-60"></div>
+                                                </div>
+
+                                                {/* Text Details & Pricing */}
+                                                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                                                    <div>
+                                                        <div className="flex justify-between items-start gap-4 mb-2">
+                                                            <h4 className="font-display text-lg font-bold text-white tracking-tight uppercase group-hover:text-void-neonLime transition-colors">
+                                                                {p.name}
+                                                            </h4>
+                                                            <span className="font-sans text-lg font-bold text-white tracking-tight">
+                                                                ${p.price}
+                                                            </span>
+                                                        </div>
+                                                        <p className="font-mono text-[10px] text-zinc-500 tracking-wider uppercase">
+                                                            {p.tagline}
+                                                        </p>
+                                                    </div>
+
+                                                    {/* Actions */}
+                                                    <div className="pt-4 border-t border-zinc-900 flex gap-2">
+                                                        <button 
+                                                            onClick={() => { setSelectedProduct(p); handleInteract(450); }}
+                                                            onMouseEnter={() => setCursorHovering(true)}
+                                                            onMouseLeave={() => setCursorHovering(false)}
+                                                            className="flex-1 px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white text-[10px] font-mono tracking-widest uppercase transition-colors rounded"
+                                                        >
+                                                            METADATA VIEW
+                                                        </button>
+                                                        <button 
+                                                            onClick={() => { setSelectedProduct(p); handleInteract(480); }}
+                                                            onMouseEnter={() => setCursorHovering(true)}
+                                                            onMouseLeave={() => setCursorHovering(false)}
+                                                            className="px-4 py-2.5 bg-void-neonLime text-void-black text-[10px] font-black tracking-widest uppercase transition-transform active:scale-95 rounded"
+                                                        >
+                                                            + ADD FIT
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                </div>
+                            </section>
+
+                            {/* INTERACTIVE COMPILATION FIT-LAB */}
+                            <section id="fit-lab" className="relative py-28 px-6 bg-void-dark border-y border-zinc-900">
+                                <div className="max-w-7xl mx-auto">
+                                    
+                                    <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
+                                        <span className="font-mono text-xs uppercase tracking-[0.4em] text-void-neonLime">LAB_INTERACTIVE_COUTURE</span>
+                                        <h3 className="font-display text-4xl md:text-5xl font-black text-white uppercase tracking-tighter">
+                                            THE VOID FIT LAB
+                                        </h3>
+                                        <p className="font-serif text-zinc-400 text-sm">
+                                            Apna custom luxury techwear look live select karein. Colors aur structures dynamically change honge. Real-time estimate value calculated automatically.
+                                        </p>
+                                    </div>
+
+                                    {/* Customizer Layout */}
+                                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                                        
+                                        {/* Controls panel */}
+                                        <div className="lg:col-span-4 space-y-6">
+                                            
+                                            {/* Head selection panel */}
+                                            <div className="space-y-2">
+                                                <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-widest block">01 / HEAD COVERINGS</span>
+                                                <div className="grid grid-cols-1 gap-2">
+                                                    {CUSTOMIZER_OPTIONS.head.map((opt) => (
+                                                        <button
+                                                            key={opt.id}
+                                                            onClick={() => { setCustomFit(prev => ({...prev, head: opt})); handleInteract(320); }}
+                                                            className={`p-3 rounded text-left border text-xs tracking-wider transition-all flex justify-between items-center ${
+                                                                customFit.head.id === opt.id 
+                                                                    ? 'bg-void-neonLime/10 text-void-neonLime border-void-neonLime/60' 
+                                                                    : 'bg-void-black text-zinc-400 border-zinc-800 hover:border-zinc-700'
+                                                            }`}
+                                                        >
+                                                            <span className="uppercase">{opt.name}</span>
+                                                            <span className="font-mono text-[10px] bg-zinc-900 px-2 py-0.5 rounded text-white">${opt.price}</span>
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Top selection panel */}
+                                            <div className="space-y-2">
+                                                <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-widest block">02 / OUTER ARMORY</span>
+                                                <div className="grid grid-cols-1 gap-2">
+                                                    {CUSTOMIZER_OPTIONS.top.map((opt) => (
+                                                        <button
+                                                            key={opt.id}
+                                                            onClick={() => { setCustomFit(prev => ({...prev, top: opt})); handleInteract(340); }}
+                                                            className={`p-3 rounded text-left border text-xs tracking-wider transition-all flex justify-between items-center ${
+                                                                customFit.top.id === opt.id 
+                                                                    ? 'bg-void-neonLime/10 text-void-neonLime border-void-neonLime/60' 
+                                                                    : 'bg-void-black text-zinc-400 border-zinc-800 hover:border-zinc-700'
+                                                            }`}
+                                                        >
+                                                            <span className="uppercase">{opt.name}</span>
+                                                            <span className="font-mono text-[10px] bg-zinc-900 px-2 py-0.5 rounded text-white">${opt.price}</span>
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Bottom selection panel */}
+                                            <div className="space-y-2">
+                                                <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-widest block">03 / LOWER SLINGS</span>
+                                                <div className="grid grid-cols-1 gap-2">
+                                                    {CUSTOMIZER_OPTIONS.bottom.map((opt) => (
+                                                        <button
+                                                            key={opt.id}
+                                                            onClick={() => { setCustomFit(prev => ({...prev, bottom: opt})); handleInteract(360); }}
+                                                            className={`p-3 rounded text-left border text-xs tracking-wider transition-all flex justify-between items-center ${
+                                                                customFit.bottom.id === opt.id 
+                                                                    ? 'bg-void-neonLime/10 text-void-neonLime border-void-neonLime/60' 
+                                                                    : 'bg-void-black text-zinc-400 border-zinc-800 hover:border-zinc-700'
+                                                            }`}
+                                                        >
+                                                            <span className="uppercase">{opt.name}</span>
+                                                            <span className="font-mono text-[10px] bg-zinc-900 px-2 py-0.5 rounded text-white">${opt.price}</span>
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                        {/* Live SVG Vector Engine display */}
+                                        <div className="lg:col-span-8 bg-void-black border border-zinc-900 rounded p-8 flex flex-col items-center justify-center relative min-h-[550px] overflow-hidden group">
+                                            <div className="absolute inset-0 bg-[radial-gradient(#1E1E24_1px,transparent_1px)] [background-size:16px_16px] opacity-30"></div>
+                                            <div className="absolute inset-0 scanlines opacity-50 pointer-events-none"></div>
+
+                                            <div className="absolute top-4 left-4 font-mono text-[9px] text-zinc-500 tracking-widest">
+                                                MATRIX_AVATAR // CALIBRATED_3901
+                                            </div>
+
+                                            {/* Vector Design Layer */}
+                                            <svg viewBox="0 0 400 500" className="w-full max-w-sm h-auto relative z-10 filter drop-shadow-[0_0_20px_rgba(223,255,26,0.1)]">
+                                                <line x1="200" y1="110" x2="200" y2="280" stroke="#27272A" strokeWidth="2" strokeDasharray="4 2" />
+                                                <line x1="200" y1="160" x2="110" y2="220" stroke="#27272A" strokeWidth="2" strokeDasharray="4 2" />
+                                                <line x1="200" y1="160" x2="290" y2="220" stroke="#27272A" strokeWidth="2" strokeDasharray="4 2" />
+                                                <line x1="200" y1="280" x2="150" y2="440" stroke="#27272A" strokeWidth="2" strokeDasharray="4 2" />
+                                                <line x1="200" y1="280" x2="250" y2="440" stroke="#27272A" strokeWidth="2" strokeDasharray="4 2" />
+
+                                                {/* HEAD OPTION */}
+                                                <g transform="translate(200, 95)">
+                                                    {customFit.head.id === 'h1' && (
+                                                        <polygon points="-12,-8 12,-8 15,2 -15,2" fill={customFit.head.svgColor} className="animate-pulse" />
+                                                    )}
+                                                    {customFit.head.id === 'h2' && (
+                                                        <path d="M -15,-15 C -15,-30 15,-30 15,-15 Z" fill={customFit.head.svgColor} />
+                                                    )}
+                                                    {customFit.head.id === 'h3' && (
+                                                        <rect x="-20" y="-12" width="40" height="12" rx="4" fill={customFit.head.svgColor} opacity="0.8" />
+                                                    )}
+                                                </g>
+
+                                                {/* TOP OPTION */}
+                                                <g transform="translate(200, 190)">
+                                                    {customFit.top.id === 't1' && (
+                                                        <path d="M -50,-30 L 50,-30 L 70,50 L 30,50 L 20,90 L -20,90 L -30,50 L -70,50 Z" fill={customFit.top.svgColor} stroke="#E5E5E5" strokeWidth="1" />
+                                                    )}
+                                                    {customFit.top.id === 't2' && (
+                                                        <path d="M -45,-30 L 45,-30 L 35,40 L -35,40 Z" fill={customFit.top.svgColor} stroke="#DFFF1A" strokeWidth="1.5" />
+                                                    )}
+                                                    {customFit.top.id === 't3' && (
+                                                        <path d="M -60,-35 L 60,-35 L 80,45 L 40,45 L 30,105 L -30,105 L -40,45 L -80,45 Z" fill={customFit.top.svgColor} />
+                                                    )}
+                                                </g>
+
+                                                {/* BOTTOM OPTION */}
+                                                <g transform="translate(200, 340)">
+                                                    {customFit.bottom.id === 'b1' && (
+                                                        <path d="M -30,-60 L 30,-60 L 45,60 L 15,60 L 10,0 L -10,0 L -15,60 L -45,60 Z" fill={customFit.bottom.svgColor} stroke="#FFFFFF" strokeWidth="0.5" />
+                                                    )}
+                                                    {customFit.bottom.id === 'b2' && (
+                                                        <path d="M -25,-60 L 25,-60 L 35,10 L -35,10 Z" fill={customFit.bottom.svgColor} />
+                                                    )}
+                                                    {customFit.bottom.id === 'b3' && (
+                                                        <path d="M -22,-60 L 22,-60 L 28,80 L 12,80 L 5,-10 L -5,-10 L -12,80 L -28,80 Z" fill={customFit.bottom.svgColor} />
+                                                    )}
+                                                </g>
+                                            </svg>
+
+                                            {/* Dynamic Price Bar */}
+                                            <div className="absolute bottom-6 left-6 right-6 bg-void-dark/95 border border-zinc-800 p-4 rounded flex flex-col sm:flex-row justify-between items-center gap-4 backdrop-blur-md z-20">
+                                                <div className="text-left">
+                                                    <span className="font-mono text-[9px] text-zinc-500 uppercase tracking-widest block">CUSTOM COMPILE VALUE</span>
+                                                    <span className="font-display font-bold text-white uppercase text-sm block">
+                                                        {customFit.head.name.split(' ')[0]} / {customFit.top.name.split(' ')[0]} / {customFit.bottom.name.split(' ')[0]}
+                                                    </span>
+                                                    <span className="font-mono text-xs text-void-neonLime">
+                                                        SUM: ${customFit.head.price + customFit.top.price + customFit.bottom.price} USD
+                                                    </span>
+                                                </div>
+                                                <button 
+                                                    onClick={addCustomFitToCart}
+                                                    onMouseEnter={() => setCursorHovering(true)}
+                                                    onMouseLeave={() => setCursorHovering(false)}
+                                                    className="w-full sm:w-auto px-6 py-3 bg-void-neonLime text-void-black text-xs font-black tracking-widest uppercase rounded hover:bg-white transition-all animate-pulse"
+                                                >
+                                                    BUILD BESPOKE SYSTEM
+                                                </button>
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            </section>
+
+                            {/* VIRTUAL RUNWAY SECTION */}
+                            <section id="runway" className="relative py-28 px-6 bg-void-black overflow-hidden">
+                                <div className="max-w-7xl mx-auto">
+                                    
+                                    <div className="flex justify-between items-end mb-16">
+                                        <div className="space-y-3">
+                                            <span className="font-mono text-xs uppercase tracking-[0.4em] text-void-neonLime block">LIVE_RUNWAY_METRICS</span>
+                                            <h3 className="font-display text-4xl md:text-5xl font-black text-white uppercase tracking-tighter">
+                                                RUNWAY CAM
+                                            </h3>
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <button 
+                                                onClick={() => { setRunwayIndex(prev => prev > 0 ? prev - 1 : 2); handleInteract(350); }}
+                                                className="w-12 h-12 bg-void-dark border border-zinc-800 hover:border-void-neonLime/40 flex items-center justify-center text-white rounded transition-all"
+                                            >
+                                                &larr;
+                                            </button>
+                                            <button 
+                                                onClick={() => { setRunwayIndex(prev => prev < 2 ? prev + 1 : 0); handleInteract(370); }}
+                                                className="w-12 h-12 bg-void-dark border border-zinc-800 hover:border-void-neonLime/40 flex items-center justify-center text-white rounded transition-all"
+                                            >
+                                                &rarr;
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Slide display */}
+                                    <div className="relative aspect-[16/9] w-full bg-void-dark rounded overflow-hidden border border-zinc-900 group">
+                                        <div className="absolute inset-0 bg-gradient-to-r from-void-black via-transparent to-void-black z-10 pointer-events-none"></div>
+                                        
+                                        {[
+                                            {
+                                                img: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=1600',
+                                                title: 'DECONSTRUCTED COMPOSITION 01',
+                                                sub: 'LOOK_01 // ATELIER TOKYO',
+                                                items: ['Modular Mask ($140)', 'Mesh Knitted Parka ($890)']
+                                            },
+                                            {
+                                                img: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=1600',
+                                                title: 'ACID COUTURE CHROME STRUCTURES',
+                                                sub: 'LOOK_02 // ATELIER PARIS',
+                                                items: ['Liquid Silver Corset ($720)', 'Shredded Denim ($420)']
+                                            },
+                                            {
+                                                img: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&q=80&w=1600',
+                                                title: 'CYBERPUNK HIGH-GLOSS DRAPE',
+                                                sub: 'LOOK_03 // MILAN EXCLUSIVE',
+                                                items: ['Chrome Boots ($540)', 'Distressed Vest ($280)']
+                                            }
+                                        ].map((slide, idx) => (
+                                            <div 
+                                                key={idx} 
+                                                className={`absolute inset-0 transition-opacity duration-1000 ease-in-out flex items-center justify-center ${
+                                                    idx === runwayIndex ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none'
+                                                }`}
+                                            >
+                                                <img src={slide.img} className="w-full h-full object-cover filter brightness-75 scale-105 group-hover:scale-100 transition-transform duration-[4s]" />
+                                                
+                                                <div className="absolute bottom-8 left-8 right-8 bg-void-black/80 backdrop-blur-md p-6 rounded border border-white/5 z-20 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                                                    <div className="space-y-2 text-left">
+                                                        <span className="font-mono text-xs text-void-neonLime tracking-widest block">{slide.sub}</span>
+                                                        <h4 className="font-display font-black text-2xl text-white uppercase tracking-tight">{slide.title}</h4>
+                                                        <div className="flex flex-wrap gap-2 pt-1">
+                                                            {slide.items.map((it, i) => (
+                                                                <span key={i} className="font-mono text-[9px] bg-zinc-900 px-3 py-1 rounded text-zinc-400 uppercase tracking-widest">{it}</span>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                    <a 
+                                                        href="#collection"
+                                                        onClick={() => handleInteract(420)}
+                                                        className="w-full md:w-auto px-6 py-3 bg-white text-void-black text-xs font-black tracking-widest uppercase hover:bg-void-neonLime transition-colors text-center rounded whitespace-nowrap"
+                                                    >
+                                                        SHOP CORRESPONDING RELEASES
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        ))}
+
+                                    </div>
+
+                                </div>
+                            </section>
+
+                            {/* SECURE NEWSLETTER CHANNEL */}
+                            <section id="vip" className="relative py-28 px-6 bg-void-dark border-t border-zinc-900 text-center">
+                                <div className="max-w-xl mx-auto space-y-8">
+                                    <span className="font-mono text-xs uppercase tracking-[0.4em] text-void-neonLime">VIP TELEMETRY ARCHIVE</span>
+                                    <h3 className="font-display text-4xl md:text-5xl font-black text-white uppercase tracking-tighter">
+                                        SECURE ACCESS PROTOCOL
+                                    </h3>
+                                    <p className="font-serif text-zinc-400 text-sm leading-relaxed">
+                                        Subscribers ko private hyper-limited collection drops, pre-sale coordinates aur event access privileges milenge.
+                                    </p>
+
+                                    {isSubscribed ? (
+                                        <div className="p-8 border border-void-neonLime/40 rounded bg-void-neonLime/5 text-center space-y-4">
+                                            <div className="w-12 h-12 bg-void-neonLime text-void-black rounded-full flex items-center justify-center mx-auto text-xl font-bold">✓</div>
+                                            <h4 className="font-display font-bold text-white uppercase text-lg">COORDINATES ENCRYPTED</h4>
+                                            <p className="font-mono text-xs text-zinc-400">YOUR SECURE NODE IS ENROLLED. STAY ALERT FOR METADATA TRANSMISSIONS.</p>
+                                        </div>
+                                    ) : (
+                                        <form onSubmit={handleVipSubmit} className="flex flex-col sm:flex-row gap-2 border border-zinc-800 p-2 rounded bg-void-black max-w-lg mx-auto">
+                                            <input 
+                                                type="email" 
+                                                placeholder="ENTER EMAIL ID" 
+                                                value={email}
+                                                onChange={(e) => setEmail(e.target.value)}
+                                                className="bg-transparent border-0 text-white focus:outline-0 focus:ring-0 p-4 text-xs font-mono tracking-widest flex-1 uppercase"
+                                                required
+                                            />
+                                            <button 
+                                                type="submit"
+                                                onMouseEnter={() => setCursorHovering(true)}
+                                                onMouseLeave={() => setCursorHovering(false)}
+                                                className="px-8 py-4 bg-void-neonLime text-void-black text-xs font-black tracking-widest uppercase hover:bg-white transition-colors rounded"
+                                            >
+                                                REGISTER TRANSMISSION
+                                            </button>
+                                        </form>
+                                    )}
+
+                                </div>
+                            </section>
+
+                            {/* ACQUISITION FAQ */}
+                            <section className="relative py-28 px-6 bg-void-black border-t border-zinc-900">
+                                <div className="max-w-4xl mx-auto space-y-12">
+                                    <div className="text-center space-y-4">
+                                        <span className="font-mono text-xs uppercase tracking-[0.4em] text-void-neonLime">SYSTEM_FAQ_INDEX</span>
+                                        <h3 className="font-display text-3xl md:text-4xl font-black text-white uppercase tracking-tighter">
+                                            ACQUISITION PROTOCOLS
+                                        </h3>
+                                    </div>
+
+                                    <div className="space-y-4 text-left font-sans text-sm">
+                                        {[
+                                            {
+                                                q: "HOW LIMITED ARE VOID CURATED DROP RELEASES?",
+                                                a: "Each piece belongs to an isolated manufacturing serial run. We manufacture only limited copies of each designated outerware garment globally. No re-prints or restocks will ever be commissioned."
+                                            },
+                                            {
+                                                q: "CAN I CHOOSE CUSTOM FIT LAB TAILORING?",
+                                                a: "Yes. By submitting designs created inside the FIT LAB, our specialized atelier tailors the garment profile precisely matching custom anthropometric measurements provided by email coordinates."
+                                            }
+                                        ].map((faq, idx) => (
+                                            <div key={idx} className="border border-zinc-800 rounded bg-void-dark p-6 space-y-3">
+                                                <h4 className="font-display font-bold text-white uppercase tracking-wider">{faq.q}</h4>
+                                                <p className="font-serif text-zinc-400 text-xs leading-relaxed">{faq.a}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    )}
+
+                    {/* --- ADMIN TERMINAL LOGIN VIEW --- */}
+                    {currentView === 'admin-login' && (
+                        <div className="min-h-screen flex items-center justify-center pt-28 px-6">
+                            <div className="bg-void-dark border border-zinc-800 p-8 rounded-lg max-w-md w-full relative z-10 shadow-2xl">
+                                
+                                <div className="absolute top-4 right-4 text-void-neonLime font-mono text-[9px] tracking-widest">
+                                    SECURE NODE: 0x889
+                                </div>
+
+                                <div className="space-y-2 mb-8 text-left">
+                                    <h3 className="font-display text-2xl font-black text-white tracking-tight uppercase">ADMIN TERMINAL ACCESS</h3>
+                                    <p className="font-mono text-[10px] text-zinc-500 tracking-widest uppercase">ENTER ENCRYPTION CREDENTIALS TO MODIFY PORTAL STATES</p>
+                                </div>
+
+                                {authError && (
+                                    <div className="bg-red-950/40 border border-red-500/50 text-red-400 p-4 rounded text-xs font-mono mb-6 text-left">
+                                        ⚠️ ERR: {authError}
+                                    </div>
+                                )}
+
+                                <form onSubmit={handleAdminLoginSubmit} className="space-y-4 text-left">
+                                    <div>
+                                        <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400 mb-1.5">USERNAME / NODE ID</label>
+                                        <input 
+                                            type="text" 
+                                            placeholder="e.g. admin" 
+                                            value={adminUsername}
+                                            onChange={(e) => setAdminUsername(e.target.value)}
+                                            className="w-full bg-void-black border border-zinc-800 focus:border-void-neonLime p-3.5 text-xs font-mono tracking-widest text-white rounded focus:outline-none"
+                                            required
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400 mb-1.5">PASSCODE / SECRET KEY</label>
+                                        <input 
+                                            type="password" 
+                                            placeholder="••••••••" 
+                                            value={adminPassword}
+                                            onChange={(e) => setAdminPassword(e.target.value)}
+                                            className="w-full bg-void-black border border-zinc-800 focus:border-void-neonLime p-3.5 text-xs font-mono text-white rounded focus:outline-none"
+                                            required
+                                        />
+                                        <span className="block text-[9px] text-zinc-600 font-mono mt-1 uppercase">HINT: Standard login is 'admin' & 'VOID2026'</span>
+                                    </div>
+
+                                    <div className="pt-4 flex gap-2">
+                                        <button 
+                                            type="button" 
+                                            onClick={() => { setCurrentView('store'); handleInteract(300); }}
+                                            className="flex-1 py-3.5 bg-zinc-900 text-zinc-400 text-xs font-mono tracking-widest uppercase hover:bg-zinc-800 rounded transition-colors"
+                                        >
+                                            CANCEL
+                                        </button>
+                                        <button 
+                                            type="submit" 
+                                            className="flex-1 py-3.5 bg-void-neonLime text-void-black text-xs font-black tracking-widest uppercase hover:bg-white rounded transition-all"
+                                        >
+                                            INITIALIZE
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* --- FULLY FUNCTIONAL PRODUCTION ADMIN TERMINAL --- */}
+                    {currentView === 'admin-dashboard' && (
+                        <div className="min-h-screen pt-28 pb-16 px-6 md:px-12 bg-void-black">
+                            <div className="max-w-7xl mx-auto space-y-8 text-left">
+                                
+                                {/* Dashboard Control Panel Banner */}
+                                <div className="border border-zinc-800 bg-void-dark p-6 rounded-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                                    <div className="space-y-1">
+                                        <div className="inline-flex items-center gap-2 border border-void-neonLime/30 px-2 py-0.5 rounded bg-void-neonLime/10">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-void-neonLime animate-ping"></span>
+                                            <span className="font-mono text-[9px] uppercase tracking-widest text-void-neonLime">ADMIN_SESSION: ACTIVE</span>
+                                        </div>
+                                        <h2 className="font-display text-2xl md:text-3xl font-black text-white uppercase tracking-tight">VOID COUTURE MANAGEMENT TERMINAL</h2>
+                                        <p className="font-mono text-[10px] text-zinc-500 tracking-widest uppercase">SYSTEM CONTROL PANEL • SYSTEM OPERATIONS MONITOR</p>
+                                    </div>
+
+                                    <div className="flex gap-2">
+                                        <button 
+                                            onClick={() => { setCurrentView('store'); handleInteract(300); }}
+                                            className="px-4 py-2 border border-zinc-700 hover:border-white text-white font-mono text-[10px] tracking-widest uppercase rounded transition-all"
+                                        >
+                                            STORE PREVIEW
+                                        </button>
+                                        <button 
+                                            onClick={() => { setIsAdminLoggedIn(false); setCurrentView('store'); showToast("Logged out of System"); }}
+                                            className="px-4 py-2 bg-red-950/40 border border-red-500/50 hover:bg-red-900 text-red-200 font-mono text-[10px] tracking-widest uppercase rounded transition-all"
+                                        >
+                                            LOGOUT TERMINAL
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Live Dashboard Stats */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                    <div className="border border-zinc-800 bg-void-dark p-6 rounded-lg space-y-2">
+                                        <span className="font-mono text-[9px] text-zinc-500 tracking-widest uppercase block">KUL KAMAI // TOTAL ESTIMATED REVENUE</span>
+                                        <span className="text-3xl font-black text-void-neonLime font-display">
+                                            ${ordersList.reduce((acc, o) => acc + o.total, 0)} USD
+                                        </span>
+                                        <span className="text-[10px] text-zinc-400 block font-mono">Based on live synced orders</span>
+                                    </div>
+                                    <div className="border border-zinc-800 bg-void-dark p-6 rounded-lg space-y-2">
+                                        <span className="font-mono text-[9px] text-zinc-500 tracking-widest uppercase block">KUL ORDERS // TRANSACTIONS COUNT</span>
+                                        <span className="text-3xl font-black text-white font-display">
+                                            {ordersList.length}
+                                        </span>
+                                        <span className="text-[10px] text-zinc-400 block font-mono">Live checkout events processed</span>
+                                    </div>
+                                    <div className="border border-zinc-800 bg-void-dark p-6 rounded-lg space-y-2">
+                                        <span className="font-mono text-[9px] text-zinc-500 tracking-widest uppercase block">ACTIVE CATALOG PRODUCTS</span>
+                                        <span className="text-3xl font-black text-white font-display">
+                                            {productsList.length}
+                                        </span>
+                                        <span className="text-[10px] text-zinc-400 block font-mono">Editable collections inside the store</span>
+                                    </div>
+                                    <div className="border border-zinc-800 bg-void-dark p-6 rounded-lg space-y-2">
+                                        <span className="font-mono text-[9px] text-zinc-500 tracking-widest uppercase block">ENROLLED VIP MAIL COORDINATES</span>
+                                        <span className="text-3xl font-black text-void-neonLime font-display">
+                                            {vipEmails.length}
+                                        </span>
+                                        <span className="text-[10px] text-zinc-400 block font-mono">Newsletter subscribers telemetry</span>
+                                    </div>
+                                </div>
+
+                                {/* Dynamic Management Modules (Tabs) */}
+                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                                    
+                                    {/* Left Module: Product Manager Form & Catalog Modifier */}
+                                    <div className="lg:col-span-5 border border-zinc-800 bg-void-dark p-6 rounded-lg space-y-6">
+                                        
+                                        <div className="border-b border-zinc-800 pb-4">
+                                            <h3 className="font-display text-lg font-bold text-white uppercase tracking-wider">
+                                                {editingProduct ? "✏️ EDIT PRODUCT DETAIL" : "➕ DYNAMIC PRODUCT MANAGER"}
+                                            </h3>
+                                            <p className="font-mono text-[9px] text-zinc-500 tracking-widest uppercase">
+                                                Naye products ko live catalog me jodein ya change karein
+                                            </p>
+                                        </div>
+
+                                        <form onSubmit={handleSaveProduct} className="space-y-4">
+                                            <div>
+                                                <label className="block text-[9px] font-mono uppercase tracking-widest text-zinc-400 mb-1">PRODUCT TERMINAL NAME</label>
+                                                <input 
+                                                    type="text" 
+                                                    placeholder="e.g. CORE OVERSIZED HOODIE"
+                                                    value={productForm.name}
+                                                    onChange={(e) => setProductForm(prev => ({...prev, name: e.target.value}))}
+                                                    className="w-full bg-void-black border border-zinc-800 focus:border-void-neonLime p-2.5 text-xs text-white rounded focus:outline-none uppercase font-mono"
+                                                    required
+                                                />
+                                            </div>
+
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div>
+                                                    <label className="block text-[9px] font-mono uppercase tracking-widest text-zinc-400 mb-1">CATEGORY</label>
+                                                    <select 
+                                                        value={productForm.category}
+                                                        onChange={(e) => setProductForm(prev => ({...prev, category: e.target.value}))}
+                                                        className="w-full bg-void-black border border-zinc-800 focus:border-void-neonLime p-2.5 text-xs text-zinc-300 rounded focus:outline-none"
+                                                    >
+                                                        <option value="outerwear">OUTERWEAR</option>
+                                                        <option value="pants">PANTS</option>
+                                                        <option value="footwear">FOOTWEAR</option>
+                                                        <option value="accessories">ACCESSORIES</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label className="block text-[9px] font-mono uppercase tracking-widest text-zinc-400 mb-1">PRICE ($ USD)</label>
+                                                    <input 
+                                                        type="number" 
+                                                        placeholder="Price"
+                                                        value={productForm.price}
+                                                        onChange={(e) => setProductForm(prev => ({...prev, price: e.target.value}))}
+                                                        className="w-full bg-void-black border border-zinc-800 focus:border-void-neonLime p-2.5 text-xs text-white rounded focus:outline-none font-mono"
+                                                        required
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-[9px] font-mono uppercase tracking-widest text-zinc-400 mb-1">TAGLINE / SHORT OVERVIEW</label>
+                                                <input 
+                                                    type="text" 
+                                                    placeholder="Liquid carbon structural knit..."
+                                                    value={productForm.tagline}
+                                                    onChange={(e) => setProductForm(prev => ({...prev, tagline: e.target.value}))}
+                                                    className="w-full bg-void-black border border-zinc-800 focus:border-void-neonLime p-2.5 text-xs text-white rounded focus:outline-none"
+                                                />
+                                            </div>
+
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div>
+                                                    <label className="block text-[9px] font-mono uppercase tracking-widest text-zinc-400 mb-1">BADGE ELEMENT</label>
+                                                    <input 
+                                                        type="text" 
+                                                        placeholder="NEW ARRIVAL"
+                                                        value={productForm.badge}
+                                                        onChange={(e) => setProductForm(prev => ({...prev, badge: e.target.value}))}
+                                                        className="w-full bg-void-black border border-zinc-800 focus:border-void-neonLime p-2.5 text-xs text-white rounded focus:outline-none uppercase font-mono"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-[9px] font-mono uppercase tracking-widest text-zinc-400 mb-1">SIZES (COMMA SEPARATED)</label>
+                                                    <input 
+                                                        type="text" 
+                                                        placeholder="S, M, L, XL"
+                                                        value={productForm.sizes}
+                                                        onChange={(e) => setProductForm(prev => ({...prev, sizes: e.target.value}))}
+                                                        className="w-full bg-void-black border border-zinc-800 focus:border-void-neonLime p-2.5 text-xs text-white rounded focus:outline-none font-mono"
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-[9px] font-mono uppercase tracking-widest text-zinc-400 mb-1">PRIMARY IMAGE URL</label>
+                                                <input 
+                                                    type="text" 
+                                                    placeholder="https://images.unsplash.com/photo-..."
+                                                    value={productForm.image1}
+                                                    onChange={(e) => setProductForm(prev => ({...prev, image1: e.target.value}))}
+                                                    className="w-full bg-void-black border border-zinc-800 focus:border-void-neonLime p-2.5 text-xs text-white rounded focus:outline-none font-mono"
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-[9px] font-mono uppercase tracking-widest text-zinc-400 mb-1">HOVER IMAGE URL (OPTIONAL)</label>
+                                                <input 
+                                                    type="text" 
+                                                    placeholder="https://images.unsplash.com/photo-..."
+                                                    value={productForm.image2}
+                                                    onChange={(e) => setProductForm(prev => ({...prev, image2: e.target.value}))}
+                                                    className="w-full bg-void-black border border-zinc-800 focus:border-void-neonLime p-2.5 text-xs text-white rounded focus:outline-none font-mono"
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-[9px] font-mono uppercase tracking-widest text-zinc-400 mb-1">DETAILED METADATA INFORMATION</label>
+                                                <textarea 
+                                                    placeholder="Detailed description..."
+                                                    value={productForm.details}
+                                                    onChange={(e) => setProductForm(prev => ({...prev, details: e.target.value}))}
+                                                    className="w-full bg-void-black border border-zinc-800 focus:border-void-neonLime p-2.5 text-xs text-white rounded focus:outline-none h-20 resize-none"
+                                                />
+                                            </div>
+
+                                            <div className="pt-2 flex gap-2">
+                                                {editingProduct && (
+                                                    <button 
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setEditingProduct(null);
+                                                            setProductForm({
+                                                                name: '', tagline: '', category: 'outerwear', price: '', 
+                                                                badge: 'NEW ARRIVAL', image1: '', image2: '', details: '', sizes: 'S, M, L'
+                                                            });
+                                                        }}
+                                                        className="flex-1 py-3 bg-zinc-900 text-zinc-400 text-xs font-mono tracking-widest uppercase hover:bg-zinc-800 rounded"
+                                                    >
+                                                        CANCEL EDIT
+                                                    </button>
+                                                )}
+                                                <button 
+                                                    type="submit"
+                                                    className="flex-1 py-3 bg-void-neonLime text-void-black text-xs font-black tracking-widest uppercase rounded hover:bg-white transition-all"
+                                                >
+                                                    {editingProduct ? "SAVE MODIFICATIONS" : "COMPOUND PRODUCT"}
+                                                </button>
+                                            </div>
+                                        </form>
+
+                                    </div>
+
+                                    {/* Right Module: Catalog Table, Real-time Order Tracker, & VIP Mailers database */}
+                                    <div className="lg:col-span-7 space-y-8">
+                                        
+                                        {/* Dynamic Products Catalog List */}
+                                        <div className="border border-zinc-800 bg-void-dark p-6 rounded-lg space-y-4">
+                                            <div className="border-b border-zinc-800 pb-3 flex justify-between items-center">
+                                                <div>
+                                                    <h3 className="font-display text-md font-bold text-white uppercase tracking-wider">STOREFRONT PRODUCTS CATALOG</h3>
+                                                    <p className="font-mono text-[9px] text-zinc-500 tracking-widest uppercase">Live edit or delete products within the active client view</p>
+                                                </div>
+                                                <span className="font-mono text-xs bg-zinc-900 px-3 py-1 text-void-neonLime border border-zinc-800 rounded">{productsList.length} ITEMS</span>
+                                            </div>
+
+                                            <div className="max-h-[350px] overflow-y-auto space-y-2">
+                                                {productsList.map((prod) => (
+                                                    <div key={prod.id} className="flex items-center justify-between gap-4 p-3 border border-zinc-900 bg-void-black rounded">
+                                                        <div className="flex items-center gap-3">
+                                                            <img src={prod.images[0]} className="w-10 h-12 object-cover rounded border border-zinc-800" />
+                                                            <div>
+                                                                <span className="block font-display font-bold text-xs text-white uppercase">{prod.name}</span>
+                                                                <span className="block font-mono text-[9px] text-zinc-500 uppercase">{prod.category} • ${prod.price} USD</span>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div className="flex gap-1.5">
+                                                            <button 
+                                                                onClick={() => triggerEditProduct(prod)}
+                                                                className="px-2.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-[10px] font-mono text-zinc-300 uppercase rounded"
+                                                            >
+                                                                [ EDIT ]
+                                                            </button>
+                                                            <button 
+                                                                onClick={() => handleDeleteProduct(prod.id)}
+                                                                className="px-2.5 py-1.5 bg-red-950/40 hover:bg-red-900 text-[10px] font-mono text-red-400 uppercase rounded border border-red-500/20"
+                                                            >
+                                                                [ DELETE ]
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        {/* Real-time Orders Tracker Dashboard */}
+                                        <div className="border border-zinc-800 bg-void-dark p-6 rounded-lg space-y-4">
+                                            <div className="border-b border-zinc-800 pb-3 flex justify-between items-center">
+                                                <div>
+                                                    <h3 className="font-display text-md font-bold text-white uppercase tracking-wider">REAL-TIME CLIENT TRANSACTIONS</h3>
+                                                    <p className="font-mono text-[9px] text-zinc-500 tracking-widest uppercase">Client checkouts create live operational logs below</p>
+                                                </div>
+                                                <span className="font-mono text-xs bg-zinc-900 px-3 py-1 text-white border border-zinc-800 rounded">{ordersList.length} TRANSACTIONS</span>
+                                            </div>
+
+                                            <div className="max-h-[350px] overflow-y-auto space-y-3">
+                                                {ordersList.map((order) => (
+                                                    <div key={order.orderId} className="p-4 border border-zinc-900 bg-void-black rounded space-y-3">
+                                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-900 pb-2">
+                                                            <div>
+                                                                <span className="font-mono text-xs text-void-neonLime font-bold block">{order.orderId}</span>
+                                                                <span className="font-mono text-[9px] text-zinc-500 block">CLIENT ID: {order.customer} // DATE: {order.date}</span>
+                                                            </div>
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="font-mono text-[10px] text-white font-bold">${order.total} USD</span>
+                                                                <span className={`px-2 py-0.5 rounded text-[8px] font-mono uppercase tracking-widest ${
+                                                                    order.status === 'Pending' ? 'bg-amber-950/40 text-amber-400 border border-amber-500/30' :
+                                                                    order.status === 'Fabricating' ? 'bg-cyan-950/40 text-cyan-400 border border-cyan-500/30' :
+                                                                    'bg-emerald-950/40 text-emerald-400 border border-emerald-500/30'
+                                                                }`}>
+                                                                    {order.status}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+
+                                                        <p className="font-sans text-xs text-zinc-400 uppercase leading-relaxed">{order.items}</p>
+
+                                                        {/* Status Controllers */}
+                                                        <div className="flex flex-wrap gap-1.5 pt-1">
+                                                            <button 
+                                                                onClick={() => updateOrderStatus(order.orderId, 'Pending')}
+                                                                className="px-2 py-1 bg-zinc-900 text-[8px] font-mono uppercase text-zinc-400 rounded hover:text-white"
+                                                            >
+                                                                PENDING
+                                                            </button>
+                                                            <button 
+                                                                onClick={() => updateOrderStatus(order.orderId, 'Fabricating')}
+                                                                className="px-2 py-1 bg-zinc-900 text-[8px] font-mono uppercase text-zinc-400 rounded hover:text-white"
+                                                            >
+                                                                FABRICATING
+                                                            </button>
+                                                            <button 
+                                                                onClick={() => updateOrderStatus(order.orderId, 'Dispatched')}
+                                                                className="px-2 py-1 bg-zinc-900 text-[8px] font-mono uppercase text-zinc-400 rounded hover:text-white"
+                                                            >
+                                                                DISPATCHED
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        {/* Newsletter Subscribers Database Representation */}
+                                        <div className="border border-zinc-800 bg-void-dark p-6 rounded-lg space-y-4">
+                                            <div className="border-b border-zinc-800 pb-3">
+                                                <h3 className="font-display text-md font-bold text-white uppercase tracking-wider">VIP COMMUNICATIONS LIST</h3>
+                                                <p className="font-mono text-[9px] text-zinc-500 tracking-widest uppercase">Saved subscription coordinates registered on client site</p>
+                                            </div>
+
+                                            <div className="max-h-[200px] overflow-y-auto space-y-1">
+                                                {vipEmails.map((email, idx) => (
+                                                    <div key={idx} className="p-2.5 bg-void-black text-xs font-mono tracking-wider text-zinc-400 border border-zinc-900 rounded flex justify-between items-center">
+                                                        <span>NODE_ID: {idx + 1} // {email}</span>
+                                                        <span className="text-[8px] uppercase tracking-widest text-void-neonLime font-bold">VIP APPROVED</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    )}
+
+                    {/* METADATA MODAL DETAIL VIEW */}
+                    {selectedProduct && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-void-black/95 backdrop-blur-md">
+                            <div className="relative bg-void-dark border border-zinc-800 max-w-4xl w-full rounded overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2">
+                                
+                                <button 
+                                    onClick={() => { setSelectedProduct(null); handleInteract(300); }}
+                                    className="absolute top-4 right-4 z-30 w-10 h-10 bg-void-black border border-zinc-800 text-white flex items-center justify-center rounded-full hover:border-void-neonLime hover:text-void-neonLime transition-colors animate-pulse"
+                                >
+                                    ✕
+                                </button>
+
+                                {/* Modal Product Imagery */}
+                                <div className="relative aspect-[3/4] md:aspect-auto bg-zinc-950">
+                                    <img src={selectedProduct.images[0]} alt={selectedProduct.name} className="w-full h-full object-cover filter brightness-95" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-void-dark via-transparent to-transparent opacity-60"></div>
+                                </div>
+
+                                {/* Product Config / Sizes selection inside modal */}
+                                <div className="p-8 flex flex-col justify-between space-y-6 text-left">
+                                    <div className="space-y-4">
+                                        <div className="flex justify-between items-start gap-4">
+                                            <div className="space-y-1">
+                                                <span className="font-mono text-[9px] text-void-neonLime tracking-widest uppercase block">{selectedProduct.badge}</span>
+                                                <h3 className="font-display text-2xl font-black text-white uppercase tracking-tight">{selectedProduct.name}</h3>
+                                            </div>
+                                            <span className="font-sans text-2xl font-bold text-white">${selectedProduct.price}</span>
+                                        </div>
+
+                                        <p className="font-serif text-zinc-400 text-sm leading-relaxed">{selectedProduct.details}</p>
+
+                                        {/* Size option selector */}
+                                        <div className="space-y-2">
+                                            <span className="font-mono text-[9px] text-zinc-500 tracking-widest uppercase block">AVAILABLE SIZE MATRIX</span>
+                                            <div className="flex flex-wrap gap-2">
+                                                {selectedProduct.sizes.map((sz) => (
+                                                    <button 
+                                                        key={sz}
+                                                        onClick={() => {
+                                                            setSelectedProduct(prev => ({...prev, _selectedSize: sz}));
+                                                            handleInteract(380);
+                                                        }}
+                                                        className={`px-4 py-2 border text-[10px] font-mono tracking-widest transition-all rounded ${
+                                                            selectedProduct._selectedSize === sz 
+                                                                ? 'bg-void-neonLime text-void-black border-void-neonLime font-bold'
+                                                                : 'bg-transparent text-white border-zinc-800 hover:border-zinc-600'
+                                                        }`}
+                                                    >
+                                                        {sz}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Action buttons inside modal */}
+                                    <div className="space-y-3 pt-6 border-t border-zinc-900">
+                                        <button 
+                                            onClick={() => {
+                                                addToCart(selectedProduct, selectedProduct._selectedSize);
+                                                setSelectedProduct(null);
+                                            }}
+                                            className="w-full py-4 bg-void-neonLime text-void-black text-xs font-black tracking-widest uppercase rounded hover:bg-white transition-colors"
+                                        >
+                                            SECURE INTEGRATION TO BAG
+                                        </button>
+                                        <button 
+                                            onClick={() => { setSelectedProduct(null); handleInteract(300); }}
+                                            className="w-full py-3 bg-transparent text-zinc-500 hover:text-white text-xs font-mono tracking-widest uppercase transition-colors"
+                                        >
+                                            RETURN TO CORE MATRIX
+                                        </button>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    )}
+
+                    {/* SLIDING CART DRAWER SYSTEM */}
+                    <div className={`fixed inset-y-0 right-0 z-50 w-full max-w-md bg-void-dark border-l border-zinc-900 shadow-2xl transition-all duration-500 transform ${
+                        isCartOpen ? 'translate-x-0' : 'translate-x-full'
+                    }`}>
+                        
+                        {/* Drawer Header */}
+                        <div className="p-6 border-b border-zinc-900 flex justify-between items-center bg-void-black">
+                            <div className="space-y-1 text-left">
+                                <h3 className="font-display font-bold text-white text-lg uppercase tracking-tight">SHOPPING ARCHIVE</h3>
+                                <p className="font-mono text-[9px] text-zinc-500 tracking-widest uppercase">PREMIUM CHECKOUT PIPELINE</p>
+                            </div>
+                            <button 
+                                onClick={() => { setIsCartOpen(false); handleInteract(300); }}
+                                className="w-10 h-10 border border-zinc-800 text-white hover:border-void-neonLime hover:text-void-neonLime rounded-full flex items-center justify-center transition-colors"
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        {/* Items listed in bag */}
+                        <div className="p-6 flex-1 overflow-y-auto max-h-[calc(100vh-280px)] space-y-4">
+                            {cart.length === 0 ? (
+                                <div className="text-center py-20 space-y-4">
+                                    <span className="text-4xl block text-zinc-700">Ø</span>
+                                    <p className="font-mono text-xs text-zinc-500 uppercase tracking-widest">BAG IS EMPTY</p>
+                                    <p className="font-serif text-sm text-zinc-400">Add luxury items from collection drop to begin checkout fabrication.</p>
+                                </div>
+                            ) : (
+                                cart.map((item) => (
+                                    <div key={item.cartId} className="flex gap-4 border-b border-zinc-900 pb-4">
+                                        <div className="w-20 h-24 overflow-hidden rounded bg-zinc-900 border border-zinc-800 shrink-0">
+                                            <img src={item.images[0]} alt={item.name} className="w-full h-full object-cover" />
+                                        </div>
+                                        <div className="flex-1 flex flex-col justify-between text-left">
+                                            <div>
+                                                <div className="flex justify-between items-start gap-2">
+                                                    <h4 className="font-display font-bold text-xs text-white uppercase tracking-tight">{item.name}</h4>
+                                                    <span className="font-mono text-xs text-white">${item.price * item.quantity}</span>
+                                                </div>
+                                                <p className="font-mono text-[9px] text-zinc-500 tracking-wider uppercase mt-1">SIZE: {item.selectedSize} // QTY: {item.quantity}</p>
+                                            </div>
+                                            <button 
+                                                onClick={() => removeFromCart(item.cartId)}
+                                                className="font-mono text-[9px] text-red-400 hover:underline tracking-widest uppercase self-start mt-2"
+                                            >
+                                                [ REMOVE SELECTION ]
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+
+                        {/* Dynamic Checkout action panel */}
+                        {cart.length > 0 && (
+                            <div className="absolute bottom-0 left-0 w-full p-6 border-t border-zinc-900 bg-void-black space-y-4">
+                                <div className="flex justify-between items-center text-sm font-mono text-zinc-400">
+                                    <span>SUBTOTAL VALUE:</span>
+                                    <span className="text-white text-lg font-bold">${cartTotal} USD</span>
+                                </div>
+                                <div className="flex justify-between items-center text-xs font-mono text-zinc-500 border-b border-zinc-900 pb-4">
+                                    <span>SHIPPING / FEES:</span>
+                                    <span className="text-void-neonLime uppercase">COMPLIMENTARY SECURE</span>
+                                </div>
+                                <button 
+                                    onClick={handleSecureCheckout}
+                                    className="w-full py-4 bg-void-neonLime text-void-black text-xs font-black tracking-widest uppercase rounded hover:bg-white transition-colors"
+                                >
+                                    PROCEED TO SECURED TRANSMISSION
+                                </button>
+                                <p className="text-[8px] font-mono text-zinc-500 text-center uppercase tracking-widest">
+                                    VOID SYSTEM CLIENT SECURED TRANSACTIONS COMPLY WITH ISO-VOID PROTOCOLS
+                                </p>
+                            </div>
+                        )}
+
+                    </div>
+
+                    {/* GLOBAL FOOTER */}
+                    <footer className="relative bg-void-dark border-t border-zinc-900 pt-20 pb-12 text-left px-6">
+                        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                            
+                            {/* Brand & Manifesto coordinates */}
+                            <div className="md:col-span-2 space-y-6">
+                                <h3 className="font-display font-black text-3xl tracking-tighter text-white">V O I D</h3>
+                                <p className="font-serif text-zinc-500 text-sm max-w-sm leading-relaxed">
+                                    Autonomous luxury design collective establishing functional Brutalist couture garments for Gen Z identity expression. Manufactured in zero carbon facilities.
+                                </p>
+                                <span className="font-mono text-[9px] text-zinc-600 tracking-widest block">© 2026 VOID DESIGN COLLECTIVE. ALL RIGHTS SECURED.</span>
+                            </div>
+
+                            {/* Sitemap coordinates */}
+                            <div className="space-y-4">
+                                <span className="font-mono text-[10px] text-void-neonLime tracking-widest uppercase block">TERMINAL LOCATIONS</span>
+                                <ul className="space-y-2 text-xs font-mono text-zinc-400">
+                                    <li><a href="#collection" className="hover:text-white uppercase">[ COLLECTION DROPS ]</a></li>
+                                    <li><a href="#manifesto" className="hover:text-white uppercase">[ SYSTEM ETOS ]</a></li>
+                                    <li><a href="#fit-lab" className="hover:text-white uppercase">[ FIT CUSTOMIZER ]</a></li>
+                                    <li><a href="#runway" className="hover:text-white uppercase">[ RUNWAY METRICS ]</a></li>
+                                </ul>
+                            </div>
+
+                            {/* Contact Support coordinates */}
+                            <div className="space-y-4">
+                                <span className="font-mono text-[10px] text-void-neonLime tracking-widest uppercase block">CLIENT CHANNELS</span>
+                                <ul className="space-y-2 text-xs font-mono text-zinc-400">
+                                    <li><a href="#" className="hover:text-white uppercase">INSTAGRAM // @VOID</a></li>
+                                    <li><a href="#" className="hover:text-white uppercase">DISCORD // TELEMETRY</a></li>
+                                    <li>
+                                        <button 
+                                            onClick={() => {
+                                                if (isAdminLoggedIn) {
+                                                    setCurrentView('admin-dashboard');
+                                                } else {
+                                                    setCurrentView('admin-login');
+                                                }
+                                                handleInteract(880);
+                                            }}
+                                            className="text-void-neonLime hover:underline text-left uppercase"
+                                        >
+                                            [ 0xVOID_NODE ]
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+
+                        </div>
+
+                        {/* Full bleed bottom kinetic text banner */}
+                        <div className="border-t border-zinc-900 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-zinc-600 font-mono text-[10px] tracking-widest">
+                            <span className="uppercase">MADE IN HIGH-STREET DECAY // INTEGRATED ADMIN CONTROLS LIVE</span>
+                            <span className="uppercase">LATITUDE: 48.8566° N // LONGITUDE: 2.3522° E</span>
+                        </div>
+
+                    </footer>
+
+                </div>
+            );
+        }
+
+        // Render the Main Application React entrypoint
+        const root = ReactDOM.createRoot(document.getElementById('void-app'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
